@@ -253,8 +253,8 @@ function removerItem(i){var g=getGaleria();g.splice(i,1);setGaleria(g);renderGal
 renderGaleria();
 
 // ===== Banco de dados (Supabase do MT) — preencher quando o projeto dele existir =====
-var SB_URL='PREENCHER_URL_DO_PROJETO';
-var SB_KEY='PREENCHER_CHAVE_ANON';
+var SB_URL='https://xeiynwtluhyhzwvxoprk.supabase.co';
+var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhlaXlud3RsdWh5aHp3dnhvcHJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzExNTksImV4cCI6MjExMzEwNzE1OX0.j0szj8XxQNIjBXcmSwdCQLDAoFGJ8PxmNcaTgCUXKmA';
 function salvarAgendamento(s,n,dISO,h){
 if(SB_URL.indexOf('http')!==0)return;
 var preco=0,serv=s;var p=s.split(' — R$ ');
@@ -268,10 +268,10 @@ function sbToken(){try{var t=JSON.parse(localStorage.getItem('mt_sb')||'null');i
 function sbHeaders(){return {'apikey':SB_KEY,'Authorization':'Bearer '+sbToken(),'Content-Type':'application/json'};}
 function telefoneE164(u){var d=(u||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return '+'+d;}
 function entrarPainel(){
-var em=telefoneE164(document.getElementById('painelEmail').value),sn=document.getElementById('painelSenha').value;
+var dg=(document.getElementById('painelEmail').value||'').replace(/\D/g,'');if((dg.length===12||dg.length===13)&&dg.indexOf('55')===0)dg=dg.substring(2);var em=dg+'@mtbarbeiro.app',sn=document.getElementById('painelSenha').value;
 var erro=document.getElementById('painelErro');erro.textContent='';
 if(SB_URL.indexOf('http')!==0){erro.textContent='Painel aguardando a ligação com o banco de dados.';return;}
-fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({phone:em,password:sn})})
+fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:sn})})
 .then(function(r){return r.json();}).then(function(j){
 if(!j.access_token){erro.textContent='Número ou senha incorretos.';return;}
 localStorage.setItem('mt_sb',JSON.stringify({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000}));
