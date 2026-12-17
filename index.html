@@ -112,6 +112,7 @@ footer a{color:#c9a227;text-decoration:none}
 <p style="color:#888;font-size:.82rem">Seu código:</p>
 <p id="codigoValor" style="color:#c9a227;font-size:2rem;font-weight:bold;letter-spacing:.35em"></p>
 <a class="btn" id="btnEnviarCodigo" href="#" target="_blank" rel="noopener">Enviar código pelo WhatsApp</a>
+<a class="btn" id="btnEnviarCodigoEmail" href="#" style="background:#222;color:#c9a227;border:1px solid #c9a227;margin-top:8px">Enviar código também por e-mail</a>
 <p style="color:#888;font-size:.8rem;margin-top:8px">Depois de enviar, é só aguardar: a Connect ativa seu painel e te avisa.</p>
 </div>
 </div>
@@ -381,6 +382,7 @@ if(SB_URL.indexOf('http')!==0){var st=document.getElementById('painelStatus');if
 function gerarCodigo(){var c=String(Math.floor(100000+Math.random()*900000));localStorage.setItem('mt_codigo_conf',c);
 document.getElementById('codigoValor').textContent=c;
 document.getElementById('btnEnviarCodigo').href='https://wa.me/5585921515966?text='+encodeURIComponent('MTBARBEIRO — meu código de confirmação: '+c);
+document.getElementById('btnEnviarCodigoEmail').href='mailto:connectsistemas00@gmail.com?subject='+encodeURIComponent('MTBARBEIRO — código de confirmação')+'&body='+encodeURIComponent('Meu código de confirmação: '+c);
 document.getElementById('codigoArea').style.display='block';document.getElementById('btnGerarCodigo').style.display='none';}
 garantirToken().then(function(tok){if(tok){mostrarPainel();carregarPainel();}});
 </script>
