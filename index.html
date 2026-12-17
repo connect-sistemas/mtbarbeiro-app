@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTBARBEIRO — Agende seu corte</title>
+<meta name="description" content="Aplicativo da MTBARBEIRO: serviços, preços e agendamento de corte e barba no Henrique Jorge, Fortaleza/CE, direto pelo WhatsApp.">
+<meta name="theme-color" content="#0a0a0a">
+<meta property="og:title" content="MTBARBEIRO — Agende seu corte">
+<meta property="og:description" content="Aplicativo da MTBARBEIRO: serviços, preços e agendamento de corte e barba no Henrique Jorge, Fortaleza/CE, direto pelo WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://connect-sistemas.github.io/mtbarbeiro-app/">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://connect-sistemas.github.io/mtbarbeiro-app/">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BarberShop","name":"MTBARBEIRO","address":{"@type":"PostalAddress","streetAddress":"Rua Professor Edgar de Arruda, 1654","addressLocality":"Fortaleza","addressRegion":"CE","addressNeighborhood":"Henrique Jorge"},"url":"https://connect-sistemas.github.io/mtbarbeiro-app/","sameAs":["https://www.instagram.com/_mt08571"]}
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;background:#0a0a0a;color:#f5f0e6;line-height:1.5}
+header{background:linear-gradient(180deg,#000,#1a1405);text-align:center;padding:44px 20px 30px;border-bottom:2px solid #c9a227}
+header h1{font-size:2.2rem;letter-spacing:3px;color:#c9a227}
+header p{color:#d8cfb8;margin-top:6px}
+.btn{display:inline-block;background:#c9a227;color:#000;font-weight:bold;padding:13px 26px;border-radius:30px;text-decoration:none;margin-top:18px;border:none;cursor:pointer;font-size:1rem}
+section{max-width:860px;margin:0 auto;padding:32px 20px}
+h2{color:#c9a227;letter-spacing:2px;margin-bottom:18px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.card{background:#161616;border:1px solid #333;border-radius:12px;padding:20px;text-align:center}
+.card h3{font-size:1.05rem}
+.preco{color:#c9a227;font-size:1.3rem;font-weight:bold;margin-top:8px}
+form{display:grid;gap:12px;max-width:480px;margin:0 auto}
+label{font-size:.9rem;color:#d8cfb8}
+input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #444;background:#161616;color:#fff;margin-top:4px}
+iframe{width:100%;height:300px;border:0;border-radius:12px}
+footer{text-align:center;padding:26px 20px;color:#999;border-top:1px solid #222;font-size:.9rem}
+footer a{color:#c9a227;text-decoration:none}
+.galeria{text-align:center;color:#888;border:1px dashed #333;border-radius:12px;padding:26px}
+</style>
+</head>
+<body>
+<header>
+<h1>MTBARBEIRO</h1>
+<p>Corte, barba e estilo no Henrique Jorge — Fortaleza/CE</p>
+<a class="btn" href="#agendar">Agende seu horário</a>
+</header>
+<section>
+<h2>SERVIÇOS</h2>
+<div class="grid"><div class="card"><h3>Corte</h3><p class="preco">R$ 30</p></div><div class="card"><h3>Barba</h3><p class="preco">R$ 20</p></div><div class="card"><h3>Combo Corte + Barba</h3><p class="preco">R$ 45</p></div><div class="card"><h3>Sobrancelha</h3><p class="preco">R$ 5</p></div></div>
+</section>
+<section id="agendar">
+<h2>AGENDE SEU HORÁRIO</h2>
+<form onsubmit="return enviar(event)">
+<label>Serviço<select id="servico"><option value="Corte — R$ 30">Corte — R$ 30</option><option value="Barba — R$ 20">Barba — R$ 20</option><option value="Combo Corte + Barba — R$ 45">Combo Corte + Barba — R$ 45</option><option value="Sobrancelha — R$ 5">Sobrancelha — R$ 5</option></select></label>
+<label>Seu nome<input id="nome" type="text" placeholder="Ex.: Carlos" required></label>
+<label>Dia<input id="dia" type="date" required></label>
+<label>Horário<select id="hora">
+<option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option>
+<option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option>
+<option>17:00</option><option>18:00</option>
+</select></label>
+<button class="btn" type="submit">Confirmar pelo WhatsApp</button>
+</form>
+</section>
+<section>
+<h2>TRABALHOS DO MT</h2>
+<div class="grid" id="galeria"></div>
+<p id="galeriaVazia" class="galeria">Os trabalhos dele aparecem aqui 📸</p>
+</section>
+<section>
+<h2>ÁREA DO DONO</h2>
+<div id="donoLogin" style="max-width:420px;margin:0 auto;display:grid;gap:10px">
+<p style="text-align:center;color:#d8cfb8;font-size:.92rem">Espaço do MT pra subir as fotos e vídeos dos trabalhos dele.</p>
+<input id="donoCodigo" type="password" placeholder="Seu código de acesso">
+<button class="btn" onclick="entrarDono()">Entrar</button>
+<p style="text-align:center;color:#888;font-size:.82rem">Primeiro acesso? Digite o código que você quer usar e toque em Entrar — ele fica criado.</p>
+</div>
+<div id="donoPainel" style="display:none;max-width:520px;margin:0 auto">
+<p style="text-align:center;color:#d8cfb8;margin-bottom:12px">Adicionar trabalho à galeria:</p>
+<label style="display:grid;gap:6px;margin-bottom:12px">Foto do trabalho<input id="fotoInput" type="file" accept="image/*"></label>
+<button class="btn" style="width:100%;margin-bottom:16px" onclick="addFoto()">Adicionar foto</button>
+<label style="display:grid;gap:6px">Link de vídeo (YouTube ou .mp4)<input id="videoInput" type="url" placeholder="https://..."></label>
+<button class="btn" style="width:100%;margin-top:10px" onclick="addVideo()">Adicionar vídeo</button>
+<div id="donoLista" style="margin-top:18px;display:grid;gap:8px"></div>
+<button class="btn" style="width:100%;margin-top:16px;background:#333;color:#fff" onclick="sairDono()">Sair da área do dono</button>
+</div>
+</section>
+<section>
+<h2>ONDE ESTAMOS</h2>
+<p style="text-align:center;margin-bottom:14px">Rua Professor Edgar de Arruda, 1654 — Henrique Jorge, Fortaleza/CE</p>
+<iframe loading="lazy" src="https://www.google.com/maps?q=Rua+Professor+Edgar+de+Arruda,+1654+-+Henrique+Jorge,+Fortaleza+-+CE&output=embed" title="Mapa da MTBARBEIRO"></iframe>
+<p style="text-align:center;margin-top:14px"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=Rua+Professor+Edgar+de+Arruda,+1654+-+Henrique+Jorge,+Fortaleza+-+CE" target="_blank" rel="noopener">Traçar rota até aqui</a></p>
+</section>
+<footer>
+<p>Siga a gente: <a href="https://www.instagram.com/_mt08571" target="_blank" rel="noopener">@_mt08571</a></p>
+<p style="margin-top:8px">MTBARBEIRO — Rua Professor Edgar de Arruda, 1654 — Henrique Jorge, Fortaleza/CE</p>
+</footer>
+<script>
+function enviar(e){e.preventDefault();
+var s=document.getElementById('servico').value,n=document.getElementById('nome').value,d=document.getElementById('dia').value,h=document.getElementById('hora').value;
+var partes=d.split('-');var dia=partes[2]+'/'+partes[1]+'/'+partes[0];
+var msg='Olá! Sou '+n+'. Quero agendar: '+s+' no dia '+dia+' às '+h+'. Pode confirmar?';
+alert('Agendamento pelo WhatsApp em ativação — por enquanto chama a gente no Instagram @_mt08571');return false;}
+
+// ===== Galeria / Área do dono (salva neste aparelho) =====
+function chaveHash(s){var x=0;for(var i=0;i<s.length;i++){x=(x*31+s.charCodeAt(i))|0}return 'h'+x}
+function getGaleria(){try{return JSON.parse(localStorage.getItem('mt_galeria')||'[]')}catch(e){return[]}}
+function setGaleria(g){localStorage.setItem('mt_galeria',JSON.stringify(g))}
+function renderGaleria(){
+  var g=getGaleria(),box=document.getElementById('galeria');
+  document.getElementById('galeriaVazia').style.display=g.length?'none':'block';
+  box.innerHTML=g.map(function(it){
+    if(it.tipo==='foto')return '<div class="card" style="padding:8px"><img src="'+it.src+'" style="width:100%;border-radius:8px" alt="Trabalho da MTBARBEIRO"></div>';
+    if(/youtube\.com|youtu\.be/.test(it.src)){var id=(it.src.match(/(?:v=|youtu\.be\/)([\w-]{6,})/)||[])[1]||'';
+      return '<div class="card" style="padding:8px"><iframe style="width:100%;height:300px" src="https://www.youtube.com/embed/'+id+'" allowfullscreen></iframe></div>';}
+    return '<div class="card" style="padding:8px"><video src="'+it.src+'" controls style="width:100%;border-radius:8px"></video></div>';
+  }).join('');
+  var lista=document.getElementById('donoLista');
+  if(lista)lista.innerHTML=g.map(function(it,i){return '<div style="display:flex;justify-content:space-between;align-items:center;background:#161616;border:1px solid #333;border-radius:8px;padding:8px 12px"><span>'+(it.tipo==='foto'?'🖼️ Foto':'🎬 Vídeo')+' '+(i+1)+'</span><button onclick="removerItem('+i+')" style="background:#7a1f1f;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer">Remover</button></div>'}).join('');
+}
+function entrarDono(){
+  var cod=document.getElementById('donoCodigo').value.trim();
+  if(cod.length<4){alert('O código precisa de pelo menos 4 caracteres.');return}
+  var salvo=localStorage.getItem('mt_dono');
+  if(!salvo){localStorage.setItem('mt_dono',chaveHash(cod));alert('Código criado! Bem-vindo, MT.')}
+  else if(salvo!==chaveHash(cod)){alert('Código incorreto.');return}
+  document.getElementById('donoLogin').style.display='none';
+  document.getElementById('donoPainel').style.display='block';
+  renderGaleria();
+}
+function sairDono(){document.getElementById('donoPainel').style.display='none';document.getElementById('donoLogin').style.display='grid';document.getElementById('donoCodigo').value=''}
+function addFoto(){
+  var f=document.getElementById('fotoInput').files[0];
+  if(!f){alert('Escolha uma foto primeiro.');return}
+  var r=new FileReader();
+  r.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=1280,esc=Math.min(1,max/Math.max(img.width,img.height));
+      var cv=document.createElement('canvas');cv.width=img.width*esc;cv.height=img.height*esc;
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      var g=getGaleria();g.unshift({tipo:'foto',src:cv.toDataURL('image/jpeg',0.82)});
+      try{setGaleria(g)}catch(e){alert('Espaço deste aparelho cheio — remova fotos antigas.');return}
+      renderGaleria();alert('Foto adicionada à galeria!');
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(f);
+}
+function addVideo(){
+  var u=document.getElementById('videoInput').value.trim();
+  if(!u){alert('Cole o link do vídeo primeiro.');return}
+  var g=getGaleria();g.unshift({tipo:'video',src:u});setGaleria(g);
+  document.getElementById('videoInput').value='';renderGaleria();alert('Vídeo adicionado à galeria!');
+}
+function removerItem(i){var g=getGaleria();g.splice(i,1);setGaleria(g);renderGaleria()}
+renderGaleria();
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+</script>
+</body>
+</html>
