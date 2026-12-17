@@ -99,6 +99,7 @@ footer a{color:#c9a227;text-decoration:none}
 <input id="painelEmail" type="email" placeholder="E-mail do MT">
 <input id="painelSenha" type="password" placeholder="Senha do painel">
 <button class="btn" onclick="entrarPainel()">Entrar no painel</button>
+<p style="text-align:center;color:#888;font-size:.82rem">Você fica conectado automaticamente — só sai quando tocar em "Sair do painel".</p>
 <p id="painelErro" style="text-align:center;color:#e08a8a;font-size:.85rem"></p>
 <p style="text-align:center"><a href="#" onclick="esqueciSenha();return false;" style="color:#c9a227;font-size:.9rem">Esqueci minha senha</a></p>
 </div>
@@ -245,15 +246,26 @@ if(SB_URL.indexOf('http')!==0){erro.textContent='Painel aguardando a ligação c
 fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:sn})})
 .then(function(r){return r.json();}).then(function(j){
 if(!j.access_token){erro.textContent='E-mail ou senha incorretos.';return;}
-localStorage.setItem('mt_sb',JSON.stringify({access_token:j.access_token,exp:Date.now()+(j.expires_in-60)*1000}));
+localStorage.setItem('mt_sb',JSON.stringify({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000}));
 mostrarPainel();carregarPainel();
 }).catch(function(){erro.textContent='Erro de conexão. Tenta de novo.';});}
 function mostrarPainel(){document.getElementById('painelLogin').style.display='none';document.getElementById('painelConteudo').style.display='block';}
 function sairPainel(){localStorage.removeItem('mt_sb');document.getElementById('painelConteudo').style.display='none';document.getElementById('painelLogin').style.display='grid';}
 function fmtBR(v){return 'R$ '+Number(v||0).toFixed(2).replace('.',',');}
 function diaBR(iso){var p=(iso||'').split('-');return p.length===3?(p[2]+'/'+p[1]+'/'+p[0]):iso;}
+function garantirToken(){
+var raw=localStorage.getItem('mt_sb');if(!raw)return Promise.resolve(null);
+var t;try{t=JSON.parse(raw);}catch(e){return Promise.resolve(null);}
+if(t.exp>Date.now()&&t.access_token)return Promise.resolve(t.access_token);
+if(!t.refresh_token)return Promise.resolve(null);
+return fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:t.refresh_token})})
+.then(function(r){return r.json();}).then(function(j){
+if(!j.access_token)return null;
+localStorage.setItem('mt_sb',JSON.stringify({access_token:j.access_token,refresh_token:j.refresh_token||t.refresh_token,exp:Date.now()+(j.expires_in-60)*1000}));
+return j.access_token;}).catch(function(){return null;});}
 function carregarPainel(){
-if(!sbToken()){sairPainel();return;}
+garantirToken().then(function(tok){
+if(!tok){sairPainel();return;}
 fetch(SB_URL+'/rest/v1/agendamentos?select=*&order=dia.asc,hora.asc',{headers:sbHeaders()})
 .then(function(r){if(r.status===401){sairPainel();throw new Error('401');}return r.json();})
 .then(function(rows){
@@ -279,11 +291,12 @@ return '<div style="background:#161616;border:1px solid #333;border-radius:10px;
 '<button onclick="mudarStatus('+a.id+',\'atendido\')" style="background:#1f5c40;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer">Atendido</button>'+
 '<button onclick="mudarStatus('+a.id+',\'cancelado\')" style="background:#5c2626;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer">Cancelar</button>'+
 '</div></div>';}).join('');
-}).catch(function(){});}
+}).catch(function(){});
+});}
 function mudarStatus(id,st){
 fetch(SB_URL+'/rest/v1/agendamentos?id=eq.'+id,{method:'PATCH',headers:sbHeaders(),body:JSON.stringify({status:st})})
 .then(function(){carregarPainel();}).catch(function(){});}
-var recoveryToken=null;
+var recoveryToken=null,recoveryRefresh=null;
 function esqueciSenha(){
 var em=document.getElementById('painelEmail').value.trim();
 var erro=document.getElementById('painelErro');
@@ -298,7 +311,7 @@ var msg=document.getElementById('novaSenhaMsg');
 if(sn.length<6){msg.textContent='A senha precisa de pelo menos 6 caracteres.';return;}
 fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+recoveryToken,'Content-Type':'application/json'},body:JSON.stringify({password:sn})})
 .then(function(r){if(!r.ok)throw new Error('x');
-localStorage.setItem('mt_sb',JSON.stringify({access_token:recoveryToken,exp:Date.now()+50*60*1000}));
+localStorage.setItem('mt_sb',JSON.stringify({access_token:recoveryToken,refresh_token:recoveryRefresh,exp:Date.now()+50*60*1000}));
 history.replaceState(null,'',location.pathname);
 document.getElementById('novaSenhaBox').style.display='none';
 mostrarPainel();carregarPainel();
@@ -307,9 +320,11 @@ mostrarPainel();carregarPainel();
 var h=location.hash||'';
 if(h.indexOf('type=recovery')>-1){
 var m=h.match(/access_token=([^&]+)/);
+var mr=h.match(/refresh_token=([^&]+)/);
+if(mr)recoveryRefresh=decodeURIComponent(mr[1]);
 if(m){recoveryToken=decodeURIComponent(m[1]);var b=document.getElementById('novaSenhaBox');b.style.display='grid';b.scrollIntoView();}}
 })();
-if(sbToken()){mostrarPainel();carregarPainel();}
+garantirToken().then(function(tok){if(tok){mostrarPainel();carregarPainel();}});
 </script>
 </body>
 </html>
