@@ -97,6 +97,11 @@ footer a{color:#c9a227;text-decoration:none}
 <div id="painelLogin" style="max-width:420px;margin:0 auto;display:grid;gap:10px">
 <p style="text-align:center;color:#d8cfb8;font-size:.92rem">Controle de agendamentos: quantos clientes, quais dias e os valores. Acesso só do MT.</p>
 <p id="painelStatus" style="display:none;text-align:center;color:#c9a227;border:1px solid #c9a227;border-radius:10px;padding:10px;font-size:.9rem">Conta em ativação — aguardando a confirmação da Connect pra liberar o acesso do administrador.</p>
+<div id="criarContaBox" style="display:none;border:1px solid #333;border-radius:10px;padding:14px;margin-bottom:14px;text-align:left">
+<p style="color:#fff;font-weight:bold;text-align:center;margin-bottom:8px">Ainda não tem sua conta de administrador?</p>
+<p style="color:#bbb;font-size:.9rem;line-height:1.55">1. Toque no botão e crie sua conta gratuita<br>2. Crie um projeto chamado <strong style="color:#fff">mtbarbeiro</strong><br>3. Convide <strong style="color:#fff">connectsistemas00@gmail.com</strong> pro projeto<br>4. Avise a Connect — a gente ativa seu painel</p>
+<a class="btn" href="https://supabase.com" target="_blank" rel="noopener" style="margin-top:10px">Criar minha conta de administrador</a>
+</div>
 <input id="painelEmail" type="tel" placeholder="Número do MT (WhatsApp com DDD)">
 <input id="painelSenha" type="password" placeholder="Senha do painel">
 <button class="btn" onclick="entrarPainel()">Entrar no painel</button>
@@ -357,7 +362,7 @@ var mr=h.match(/refresh_token=([^&]+)/);
 if(mr)recoveryRefresh=decodeURIComponent(mr[1]);
 if(m){recoveryToken=decodeURIComponent(m[1]);var b=document.getElementById('novaSenhaBox');b.style.display='grid';b.scrollIntoView();}}
 })();
-if(SB_URL.indexOf('http')!==0){var st=document.getElementById('painelStatus');if(st)st.style.display='block';}
+if(SB_URL.indexOf('http')!==0){var st=document.getElementById('painelStatus');if(st)st.style.display='block';var cb=document.getElementById('criarContaBox');if(cb)cb.style.display='block';}
 garantirToken().then(function(tok){if(tok){mostrarPainel();carregarPainel();}});
 </script>
 </body>
