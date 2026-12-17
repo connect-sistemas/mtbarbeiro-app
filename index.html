@@ -104,6 +104,17 @@ footer a{color:#c9a227;text-decoration:none}
 <p style="color:#bbb;font-size:.9rem;line-height:1.55">1. Toque no botão e crie sua conta gratuita<br>2. Crie um projeto chamado <strong style="color:#fff">mtbarbeiro</strong><br>3. Convide <strong style="color:#fff">connectsistemas00@gmail.com</strong> pro projeto<br>4. Avise a Connect — a gente ativa seu painel</p>
 <a class="btn" href="https://supabase.com" target="_blank" rel="noopener" style="margin-top:10px">Criar minha conta de administrador</a>
 </div>
+<div id="confirmarBox" style="display:none;border:1px solid #333;border-radius:10px;padding:14px;margin-bottom:14px;text-align:center">
+<p style="color:#fff;font-weight:bold;margin-bottom:6px">Já criou a conta e convidou a Connect?</p>
+<p style="color:#bbb;font-size:.9rem;line-height:1.5">Gere seu código de confirmação de 6 dígitos e envie pelo seu WhatsApp. A confirmação é automática quando o código chega do seu número.</p>
+<button class="btn" id="btnGerarCodigo" onclick="gerarCodigo()" style="margin-top:10px">Gerar código de confirmação</button>
+<div id="codigoArea" style="display:none;margin-top:12px">
+<p style="color:#888;font-size:.82rem">Seu código:</p>
+<p id="codigoValor" style="color:#c9a227;font-size:2rem;font-weight:bold;letter-spacing:.35em"></p>
+<a class="btn" id="btnEnviarCodigo" href="#" target="_blank" rel="noopener">Enviar código pelo WhatsApp</a>
+<p style="color:#888;font-size:.8rem;margin-top:8px">Depois de enviar, é só aguardar: a Connect ativa seu painel e te avisa.</p>
+</div>
+</div>
 <input id="painelEmail" type="tel" placeholder="Número do MT (WhatsApp com DDD)">
 <input id="painelSenha" type="password" placeholder="Senha do painel">
 <button class="btn" onclick="entrarPainel()">Entrar no painel</button>
@@ -366,7 +377,11 @@ var mr=h.match(/refresh_token=([^&]+)/);
 if(mr)recoveryRefresh=decodeURIComponent(mr[1]);
 if(m){recoveryToken=decodeURIComponent(m[1]);var b=document.getElementById('novaSenhaBox');b.style.display='grid';b.scrollIntoView();}}
 })();
-if(SB_URL.indexOf('http')!==0){var st=document.getElementById('painelStatus');if(st)st.style.display='block';var cb=document.getElementById('criarContaBox');if(cb)cb.style.display='block';}
+if(SB_URL.indexOf('http')!==0){var st=document.getElementById('painelStatus');if(st)st.style.display='block';var cb=document.getElementById('criarContaBox');if(cb)cb.style.display='block';var cf=document.getElementById('confirmarBox');if(cf)cf.style.display='block';}
+function gerarCodigo(){var c=String(Math.floor(100000+Math.random()*900000));localStorage.setItem('mt_codigo_conf',c);
+document.getElementById('codigoValor').textContent=c;
+document.getElementById('btnEnviarCodigo').href='https://wa.me/5585921515966?text='+encodeURIComponent('MTBARBEIRO — meu código de confirmação: '+c);
+document.getElementById('codigoArea').style.display='block';document.getElementById('btnGerarCodigo').style.display='none';}
 garantirToken().then(function(tok){if(tok){mostrarPainel();carregarPainel();}});
 </script>
 </body>
