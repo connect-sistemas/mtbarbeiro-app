@@ -94,6 +94,8 @@ footer a{color:#c9a227;text-decoration:none}
 </section>
 <section id="painelMT">
 <h2>PAINEL DO MT</h2>
+<p style="text-align:center;margin-bottom:12px"><a href="#" id="adminToggle" onclick="toggleAdmin();return false;" style="color:#888;font-size:.85rem;text-decoration:none">🔒 Área do administrador</a></p>
+<div id="adminArea" style="display:none">
 <div id="painelLogin" style="max-width:420px;margin:0 auto;display:grid;gap:10px">
 <p style="text-align:center;color:#d8cfb8;font-size:.92rem">Controle de agendamentos: quantos clientes, quais dias e os valores. Acesso só do MT.</p>
 <p id="painelStatus" style="display:none;text-align:center;color:#c9a227;border:1px solid #c9a227;border-radius:10px;padding:10px;font-size:.9rem">Conta em ativação — aguardando a confirmação da Connect pra liberar o acesso do administrador.</p>
@@ -108,6 +110,7 @@ footer a{color:#c9a227;text-decoration:none}
 <p style="text-align:center;color:#888;font-size:.82rem">Você fica conectado automaticamente — só sai quando tocar em "Sair do painel".</p>
 <p id="painelErro" style="text-align:center;color:#e08a8a;font-size:.85rem"></p>
 <p style="text-align:center"><a href="#" onclick="esqueciSenha();return false;" style="color:#c9a227;font-size:.9rem">Esqueci minha senha</a></p>
+</div>
 </div>
 <div id="novaSenhaBox" style="display:none;max-width:420px;margin:0 auto 14px;display:none;gap:10px">
 <p style="text-align:center;color:#d8cfb8;font-size:.92rem">Cria tua nova senha:</p>
@@ -262,8 +265,9 @@ if(!j.access_token){erro.textContent='Número ou senha incorretos.';return;}
 localStorage.setItem('mt_sb',JSON.stringify({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000}));
 mostrarPainel();carregarPainel();
 }).catch(function(){erro.textContent='Erro de conexão. Tenta de novo.';});}
-function mostrarPainel(){document.getElementById('painelLogin').style.display='none';document.getElementById('painelConteudo').style.display='block';}
-function sairPainel(){localStorage.removeItem('mt_sb');document.getElementById('painelConteudo').style.display='none';document.getElementById('painelLogin').style.display='grid';}
+function toggleAdmin(){var a=document.getElementById('adminArea');a.style.display=(a.style.display==='none')?'block':'none';}
+function mostrarPainel(){document.getElementById('painelLogin').style.display='none';document.getElementById('adminArea').style.display='none';document.getElementById('adminToggle').style.display='none';document.getElementById('painelConteudo').style.display='block';}
+function sairPainel(){localStorage.removeItem('mt_sb');document.getElementById('painelConteudo').style.display='none';document.getElementById('adminToggle').style.display='';document.getElementById('adminArea').style.display='block';document.getElementById('painelLogin').style.display='grid';}
 function fmtBR(v){return 'R$ '+Number(v||0).toFixed(2).replace('.',',');}
 function diaBR(iso){var p=(iso||'').split('-');return p.length===3?(p[2]+'/'+p[1]+'/'+p[0]):iso;}
 function garantirToken(){
