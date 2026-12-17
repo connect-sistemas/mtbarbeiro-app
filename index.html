@@ -92,6 +92,29 @@ footer a{color:#c9a227;text-decoration:none}
 <button class="btn" style="width:100%;margin-top:16px;background:#333;color:#fff" onclick="sairDono()">Sair da área do dono</button>
 </div>
 </section>
+<section id="painelMT">
+<h2>PAINEL DO MT</h2>
+<div id="painelLogin" style="max-width:420px;margin:0 auto;display:grid;gap:10px">
+<p style="text-align:center;color:#d8cfb8;font-size:.92rem">Controle de agendamentos: quantos clientes, quais dias e os valores. Acesso só do MT.</p>
+<input id="painelEmail" type="email" placeholder="E-mail do MT">
+<input id="painelSenha" type="password" placeholder="Senha do painel">
+<button class="btn" onclick="entrarPainel()">Entrar no painel</button>
+<p id="painelErro" style="text-align:center;color:#e08a8a;font-size:.85rem"></p>
+<p style="text-align:center"><a href="#" onclick="esqueciSenha();return false;" style="color:#c9a227;font-size:.9rem">Esqueci minha senha</a></p>
+</div>
+<div id="novaSenhaBox" style="display:none;max-width:420px;margin:0 auto 14px;display:none;gap:10px">
+<p style="text-align:center;color:#d8cfb8;font-size:.92rem">Cria tua nova senha:</p>
+<input id="novaSenha" type="password" placeholder="Nova senha">
+<button class="btn" onclick="salvarNovaSenha()">Salvar nova senha</button>
+<p id="novaSenhaMsg" style="text-align:center;color:#e08a8a;font-size:.85rem"></p>
+</div>
+<div id="painelConteudo" style="display:none;max-width:560px;margin:0 auto">
+<div id="painelResumo" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px"></div>
+<div id="painelLista" style="display:grid;gap:10px"></div>
+<button class="btn" style="width:100%;margin-top:16px" onclick="carregarPainel()">Atualizar</button>
+<button class="btn" style="width:100%;margin-top:10px;background:#333;color:#fff" onclick="sairPainel()">Sair do painel</button>
+</div>
+</section>
 <section>
 <h2>ONDE ESTAMOS</h2>
 <p style="text-align:center;margin-bottom:14px">Rua Professor Edgar de Arruda, 1654 — Henrique Jorge, Fortaleza/CE</p>
@@ -109,6 +132,7 @@ var s=document.getElementById('servico').value,n=document.getElementById('nome')
 var partes=d.split('-');var dia=partes[2]+'/'+partes[1]+'/'+partes[0];
 dadosMsg='✂️ *NOVO AGENDAMENTO — MTBARBEIRO*\n\n👤 *Cliente:* '+n+'\n💈 *Serviço:* '+s+'\n📅 *Dia:* '+dia+'\n🕐 *Horário:* '+h+'\n\nPode confirmar, por favor? 🙏';
 desenharCartao(s,n,dia,h);
+salvarAgendamento(s,n,d,h);
 var box=document.getElementById('cartaoBox');box.style.display='block';
 setTimeout(function(){box.scrollIntoView({behavior:'smooth',block:'center'});},80);
 return false;}
@@ -200,7 +224,92 @@ function addVideo(){
 function removerItem(i){var g=getGaleria();g.splice(i,1);setGaleria(g);renderGaleria()}
 renderGaleria();
 
+// ===== Banco de dados (Supabase do MT) — preencher quando o projeto dele existir =====
+var SB_URL='PREENCHER_URL_DO_PROJETO';
+var SB_KEY='PREENCHER_CHAVE_ANON';
+function salvarAgendamento(s,n,dISO,h){
+if(SB_URL.indexOf('http')!==0)return;
+var preco=0,serv=s;var p=s.split(' — R$ ');
+if(p.length===2){serv=p[0];preco=parseFloat(p[1].replace(',','.'))||0;}
+fetch(SB_URL+'/rest/v1/agendamentos',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({servico:serv,preco:preco,cliente_nome:n,dia:dISO,hora:h,status:'pendente'})}).catch(function(){});}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+</script>
+<script>
+// ===== Painel do MT (agendamentos no Supabase dele) =====
+function sbToken(){try{var t=JSON.parse(localStorage.getItem('mt_sb')||'null');if(t&&t.exp>Date.now())return t.access_token;}catch(e){}return null;}
+function sbHeaders(){return {'apikey':SB_KEY,'Authorization':'Bearer '+sbToken(),'Content-Type':'application/json'};}
+function entrarPainel(){
+var em=document.getElementById('painelEmail').value.trim(),sn=document.getElementById('painelSenha').value;
+var erro=document.getElementById('painelErro');erro.textContent='';
+if(SB_URL.indexOf('http')!==0){erro.textContent='Painel aguardando a ligação com o banco de dados.';return;}
+fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:sn})})
+.then(function(r){return r.json();}).then(function(j){
+if(!j.access_token){erro.textContent='E-mail ou senha incorretos.';return;}
+localStorage.setItem('mt_sb',JSON.stringify({access_token:j.access_token,exp:Date.now()+(j.expires_in-60)*1000}));
+mostrarPainel();carregarPainel();
+}).catch(function(){erro.textContent='Erro de conexão. Tenta de novo.';});}
+function mostrarPainel(){document.getElementById('painelLogin').style.display='none';document.getElementById('painelConteudo').style.display='block';}
+function sairPainel(){localStorage.removeItem('mt_sb');document.getElementById('painelConteudo').style.display='none';document.getElementById('painelLogin').style.display='grid';}
+function fmtBR(v){return 'R$ '+Number(v||0).toFixed(2).replace('.',',');}
+function diaBR(iso){var p=(iso||'').split('-');return p.length===3?(p[2]+'/'+p[1]+'/'+p[0]):iso;}
+function carregarPainel(){
+if(!sbToken()){sairPainel();return;}
+fetch(SB_URL+'/rest/v1/agendamentos?select=*&order=dia.asc,hora.asc',{headers:sbHeaders()})
+.then(function(r){if(r.status===401){sairPainel();throw new Error('401');}return r.json();})
+.then(function(rows){
+var hoje=new Date();var hojeISO=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+var mesISO=hojeISO.slice(0,7);
+var hQ=0,hV=0,mQ=0,mV=0;
+rows.forEach(function(a){if(a.status==='cancelado')return;
+if(a.dia===hojeISO){hQ++;hV+=Number(a.preco||0);}
+if(a.status==='atendido'&&(a.dia||'').slice(0,7)===mesISO){mQ++;mV+=Number(a.preco||0);}});
+document.getElementById('painelResumo').innerHTML=
+'<div class="card"><h3>Hoje</h3><p class="preco">'+hQ+' clientes</p><p>'+fmtBR(hV)+' previstos</p></div>'+
+'<div class="card"><h3>Atendidos no mês</h3><p class="preco">'+mQ+' clientes</p><p>'+fmtBR(mV)+'</p></div>';
+var cores={pendente:'#c9a227',confirmado:'#7fb069',atendido:'#4caf7d',cancelado:'#888'};
+var nomes={pendente:'PENDENTE',confirmado:'CONFIRMADO',atendido:'ATENDIDO',cancelado:'CANCELADO'};
+if(!rows.length){document.getElementById('painelLista').innerHTML='<p style="text-align:center;color:#888">Nenhum agendamento ainda.</p>';return;}
+document.getElementById('painelLista').innerHTML=rows.map(function(a){
+return '<div style="background:#161616;border:1px solid #333;border-radius:10px;padding:12px 14px">'+
+'<div style="display:flex;justify-content:space-between;gap:8px"><strong>'+diaBR(a.dia)+' • '+(a.hora||'').slice(0,5)+'</strong><span style="color:'+(cores[a.status]||'#ccc')+';font-weight:bold;font-size:.8rem">'+(nomes[a.status]||a.status)+'</span></div>'+
+'<div style="color:#ddd;margin-top:4px">'+a.cliente_nome+' — '+a.servico+'</div>'+
+'<div style="color:#c9a227;font-weight:bold;margin-top:2px">'+fmtBR(a.preco)+'</div>'+
+'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+
+'<button onclick="mudarStatus('+a.id+',\'confirmado\')" style="background:#2c4a2e;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer">Confirmar</button>'+
+'<button onclick="mudarStatus('+a.id+',\'atendido\')" style="background:#1f5c40;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer">Atendido</button>'+
+'<button onclick="mudarStatus('+a.id+',\'cancelado\')" style="background:#5c2626;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer">Cancelar</button>'+
+'</div></div>';}).join('');
+}).catch(function(){});}
+function mudarStatus(id,st){
+fetch(SB_URL+'/rest/v1/agendamentos?id=eq.'+id,{method:'PATCH',headers:sbHeaders(),body:JSON.stringify({status:st})})
+.then(function(){carregarPainel();}).catch(function(){});}
+var recoveryToken=null;
+function esqueciSenha(){
+var em=document.getElementById('painelEmail').value.trim();
+var erro=document.getElementById('painelErro');
+if(!em){erro.textContent='Digite seu e-mail acima e toque em "Esqueci minha senha" de novo.';return;}
+if(SB_URL.indexOf('http')!==0){erro.textContent='Painel aguardando a ligação com o banco de dados.';return;}
+fetch(SB_URL+'/auth/v1/recover',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em})})
+.then(function(){erro.style.color='#7fb069';erro.textContent='Link de redefinição enviado pro seu e-mail. Abre ele e cria a senha nova.';})
+.catch(function(){erro.textContent='Erro de conexão. Tenta de novo.';});}
+function salvarNovaSenha(){
+var sn=document.getElementById('novaSenha').value;
+var msg=document.getElementById('novaSenhaMsg');
+if(sn.length<6){msg.textContent='A senha precisa de pelo menos 6 caracteres.';return;}
+fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+recoveryToken,'Content-Type':'application/json'},body:JSON.stringify({password:sn})})
+.then(function(r){if(!r.ok)throw new Error('x');
+localStorage.setItem('mt_sb',JSON.stringify({access_token:recoveryToken,exp:Date.now()+50*60*1000}));
+history.replaceState(null,'',location.pathname);
+document.getElementById('novaSenhaBox').style.display='none';
+mostrarPainel();carregarPainel();
+}).catch(function(){msg.textContent='Não rolou. Pede um link novo em "Esqueci minha senha".';});}
+(function(){
+var h=location.hash||'';
+if(h.indexOf('type=recovery')>-1){
+var m=h.match(/access_token=([^&]+)/);
+if(m){recoveryToken=decodeURIComponent(m[1]);var b=document.getElementById('novaSenhaBox');b.style.display='grid';b.scrollIntoView();}}
+})();
+if(sbToken()){mostrarPainel();carregarPainel();}
 </script>
 </body>
 </html>
