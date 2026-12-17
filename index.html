@@ -96,7 +96,7 @@ footer a{color:#c9a227;text-decoration:none}
 <h2>PAINEL DO MT</h2>
 <div id="painelLogin" style="max-width:420px;margin:0 auto;display:grid;gap:10px">
 <p style="text-align:center;color:#d8cfb8;font-size:.92rem">Controle de agendamentos: quantos clientes, quais dias e os valores. Acesso só do MT.</p>
-<input id="painelEmail" type="email" placeholder="E-mail do MT">
+<input id="painelEmail" type="text" placeholder="Usuário do MT (ex.: mtbarbeiro)">
 <input id="painelSenha" type="password" placeholder="Senha do painel">
 <button class="btn" onclick="entrarPainel()">Entrar no painel</button>
 <p style="text-align:center;color:#888;font-size:.82rem">Você fica conectado automaticamente — só sai quando tocar em "Sair do painel".</p>
@@ -112,6 +112,11 @@ footer a{color:#c9a227;text-decoration:none}
 <div id="painelConteudo" style="display:none;max-width:560px;margin:0 auto">
 <div id="painelResumo" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px"></div>
 <div id="painelLista" style="display:grid;gap:10px"></div>
+<div style="display:grid;gap:8px;margin-top:18px">
+<input id="trocarSenha" type="password" placeholder="Nova senha (trocar a minha)">
+<button class="btn" style="width:100%;background:#333;color:#fff" onclick="trocarMinhaSenha()">Trocar minha senha</button>
+<p id="trocarSenhaMsg" style="text-align:center;font-size:.85rem;color:#7fb069"></p>
+</div>
 <button class="btn" style="width:100%;margin-top:16px" onclick="carregarPainel()">Atualizar</button>
 <button class="btn" style="width:100%;margin-top:10px;background:#333;color:#fff" onclick="sairPainel()">Sair do painel</button>
 </div>
@@ -239,13 +244,14 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 // ===== Painel do MT (agendamentos no Supabase dele) =====
 function sbToken(){try{var t=JSON.parse(localStorage.getItem('mt_sb')||'null');if(t&&t.exp>Date.now())return t.access_token;}catch(e){}return null;}
 function sbHeaders(){return {'apikey':SB_KEY,'Authorization':'Bearer '+sbToken(),'Content-Type':'application/json'};}
+function usuarioEmail(u){return u.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@painel.mtbarbeiro';}
 function entrarPainel(){
-var em=document.getElementById('painelEmail').value.trim(),sn=document.getElementById('painelSenha').value;
+var em=usuarioEmail(document.getElementById('painelEmail').value),sn=document.getElementById('painelSenha').value;
 var erro=document.getElementById('painelErro');erro.textContent='';
 if(SB_URL.indexOf('http')!==0){erro.textContent='Painel aguardando a ligação com o banco de dados.';return;}
 fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:sn})})
 .then(function(r){return r.json();}).then(function(j){
-if(!j.access_token){erro.textContent='E-mail ou senha incorretos.';return;}
+if(!j.access_token){erro.textContent='Usuário ou senha incorretos.';return;}
 localStorage.setItem('mt_sb',JSON.stringify({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000}));
 mostrarPainel();carregarPainel();
 }).catch(function(){erro.textContent='Erro de conexão. Tenta de novo.';});}
@@ -293,18 +299,26 @@ return '<div style="background:#161616;border:1px solid #333;border-radius:10px;
 '</div></div>';}).join('');
 }).catch(function(){});
 });}
+function trocarMinhaSenha(){
+var sn=document.getElementById('trocarSenha').value;
+var msg=document.getElementById('trocarSenhaMsg');
+if(sn.length<6){msg.style.color='#e08a8a';msg.textContent='A senha precisa de pelo menos 6 caracteres.';return;}
+garantirToken().then(function(tok){
+if(!tok){msg.style.color='#e08a8a';msg.textContent='Sessão expirada. Entra de novo.';return;}
+fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({password:sn})})
+.then(function(r){if(!r.ok)throw new Error('x');msg.style.color='#7fb069';msg.textContent='Senha trocada!';document.getElementById('trocarSenha').value='';})
+.catch(function(){msg.style.color='#e08a8a';msg.textContent='Não rolou. Tenta de novo.';});});}
 function mudarStatus(id,st){
 fetch(SB_URL+'/rest/v1/agendamentos?id=eq.'+id,{method:'PATCH',headers:sbHeaders(),body:JSON.stringify({status:st})})
 .then(function(){carregarPainel();}).catch(function(){});}
 var recoveryToken=null,recoveryRefresh=null;
 function esqueciSenha(){
-var em=document.getElementById('painelEmail').value.trim();
 var erro=document.getElementById('painelErro');
-if(!em){erro.textContent='Digite seu e-mail acima e toque em "Esqueci minha senha" de novo.';return;}
-if(SB_URL.indexOf('http')!==0){erro.textContent='Painel aguardando a ligação com o banco de dados.';return;}
-fetch(SB_URL+'/auth/v1/recover',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em})})
-.then(function(){erro.style.color='#7fb069';erro.textContent='Link de redefinição enviado pro seu e-mail. Abre ele e cria a senha nova.';})
-.catch(function(){erro.textContent='Erro de conexão. Tenta de novo.';});}
+erro.style.color='#d8cfb8';
+erro.textContent='Esqueceu a senha? Chama a Connect no WhatsApp que a gente reseta pra você na hora.';
+var u=document.getElementById('painelEmail').value.trim();
+var txt='Olá! Sou o MT (MTBARBEIRO) e esqueci a senha do meu painel.'+(u?' Meu usuário é: '+u:'');
+window.open('https://wa.me/5585921515966?text='+encodeURIComponent(txt),'_blank');}
 function salvarNovaSenha(){
 var sn=document.getElementById('novaSenha').value;
 var msg=document.getElementById('novaSenhaMsg');
