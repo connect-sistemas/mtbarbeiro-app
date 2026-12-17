@@ -96,6 +96,7 @@ footer a{color:#c9a227;text-decoration:none}
 <h2>PAINEL DO MT</h2>
 <div id="painelLogin" style="max-width:420px;margin:0 auto;display:grid;gap:10px">
 <p style="text-align:center;color:#d8cfb8;font-size:.92rem">Controle de agendamentos: quantos clientes, quais dias e os valores. Acesso só do MT.</p>
+<p id="painelStatus" style="display:none;text-align:center;color:#c9a227;border:1px solid #c9a227;border-radius:10px;padding:10px;font-size:.9rem">Conta em ativação — aguardando a confirmação da Connect pra liberar o acesso do administrador.</p>
 <input id="painelEmail" type="tel" placeholder="Número do MT (WhatsApp com DDD)">
 <input id="painelSenha" type="password" placeholder="Senha do painel">
 <button class="btn" onclick="entrarPainel()">Entrar no painel</button>
@@ -338,6 +339,7 @@ var mr=h.match(/refresh_token=([^&]+)/);
 if(mr)recoveryRefresh=decodeURIComponent(mr[1]);
 if(m){recoveryToken=decodeURIComponent(m[1]);var b=document.getElementById('novaSenhaBox');b.style.display='grid';b.scrollIntoView();}}
 })();
+if(SB_URL.indexOf('http')!==0){var st=document.getElementById('painelStatus');if(st)st.style.display='block';}
 garantirToken().then(function(tok){if(tok){mostrarPainel();carregarPainel();}});
 </script>
 </body>
